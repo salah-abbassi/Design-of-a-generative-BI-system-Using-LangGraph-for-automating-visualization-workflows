@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./pfa_backend
+      dockerfile: Dockerfile
+    container_name: pfa_backend
+    ports:
+      - "8000:8000"
+    # Le volume permet de synchroniser le dossier local avec le conteneur.
+    # Ainsi, les bases de données db.sqlite3 et entreprise_test.db persistent localement
+    # et les modifications de code sont rechargées à chaud.
+    volumes:
+      - ./pfa_backend:/app
+    env_file:
+      - ./pfa_backend/.env
+
+  frontend:
+    build:
+      context: ./frontend_bi
+      dockerfile: Dockerfile
+    container_name: pfa_frontend
+    ports:
+      - "5173:5173"
+    environment:
+      # Option utile sous Windows pour s'assurer que le hot-reload fonctionne correctement dans Docker
+      - CHOKIDAR_USEPOLLING=true
+    # Utilisation d'un volume pour le hot reload du frontend sans synchroniser node_modules du conteneur avec l'hôte
+    volumes:
+      - ./frontend_bi:/app
+      - /app/node_modules
+    depends_on:
+      - backend
